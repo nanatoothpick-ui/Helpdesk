@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!--
+  IT JOB LOG - PAGE STRUCTURE (index.html)
+  ----------------------------------------
+  This file only holds the layout: what appears on the page.
+    - Look and colours ........ style.css
+    - Behaviour / logic ....... script.js  (the web app address is set at the top of it)
+
+  The page has three screens. Only one is visible at a time:
+    1. #login-view ... sign in (and a one-time sign-up for the two founders)
+    2. #pw-view ...... choose your own password (first sign-in with the temporary password)
+    3. #app-view ..... the app itself (bottom tabs)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Job Log</title>
+
+  <!-- Font (loaded from Google Fonts). Falls back to the device font if offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- All the CSS (style.css) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Shown while the page checks whether you are already signed in -->
+  <div id="boot">Loading...</div>
+
+  <!-- ===================== SCREEN 1: SIGN IN ===================== -->
+  <div id="login-view" class="gate" hidden>
+    <div class="card">
+      <h1>IT job log</h1>
+
+      <!-- Sign in form (shown first) -->
+      <div id="signin-form">
+        <p class="sub">Sign in to continue</p>
+
+        <label for="lg-user">Your name</label>
+        <input type="text" id="lg-user" autocomplete="username" spellcheck="false">
+
+        <label for="lg-pass">Password</label>
+        <input type="password" id="lg-pass" autocomplete="current-password">
+
+        <p class="msg" id="lg-msg" role="alert"></p>
+        <div class="actions"><button class="btn" id="lg-btn">Sign in</button></div>
+
+        <p class="sub small">Added by someone on the list? Sign in with the temporary password you were given. You will choose your own password next.</p>
+
+        <!-- Only shown on day one, until both founders have signed up -->
+        <button type="button" class="textbtn" id="go-signup" hidden>First time setting this up? Sign up</button>
+      </div>
+
+      <!-- One-time sign-up for the two founders -->
+      <div id="signup-form" hidden>
+        <p class="sub">First-time setup. Type your name and choose a password.</p>
+
+        <label for="su-user">Your name</label>
+        <input type="text" id="su-user" autocomplete="username" spellcheck="false">
+
+        <label for="su-pass">Choose a password <span class="opt">(at least 8 characters)</span></label>
+        <input type="password" id="su-pass" autocomplete="new-password">
+
+        <label for="su-pass2">Repeat password</label>
+        <input type="password" id="su-pass2" autocomplete="new-password">
+
+        <p class="msg" id="su-msg" role="alert"></p>
+        <div class="actions"><button class="btn" id="su-btn">Sign up</button></div>
+
+        <button type="button" class="textbtn" id="go-signin">Back to sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCREEN 2: CHOOSE YOUR OWN PASSWORD ===================== -->
+  <div id="pw-view" class="gate" hidden>
+    <div class="card">
+      <h1>Choose your own password</h1>
+      <p class="sub">You signed in with the temporary password. Choose your own before you continue.</p>
+
+      <label for="pw-old">Temporary password</label>
+      <input type="password" id="pw-old" autocomplete="current-password">
+
+      <label for="pw-new">New password <span class="opt">(at least 8 characters)</span></label>
+      <input type="password" id="pw-new" autocomplete="new-password">
+
+      <label for="pw-new2">Repeat new password</label>
+      <input type="password" id="pw-new2" autocomplete="new-password">
+
+      <p class="msg" id="pw-msg" role="alert"></p>
+      <div class="actions">
+        <button class="btn" id="pw-btn">Save password</button>
+        <button class="btn ghost" id="pw-out">Sign out</button>
+      </div>
+      <p class="sub small">Nobody else can see your password, not even the other people on the list.</p>
+    </div>
+  </div>
+
+  <!-- ===================== SCREEN 3: THE APP ===================== -->
+  <div id="app-view" hidden>
+
+    <!-- TOP BAR: title and the round button that opens Account and People -->
+    <header class="top">
+      <div class="top-in">
+        <div class="top-row">
+          <h1>IT job log</h1>
+          <button class="av" id="avatar" aria-label="Account and people"></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ===== TAB: LOG A JOB ===== -->
+      <section class="view" id="v-log">
+
+        <label for="requester">Who asked?</label>
+        <!-- list="staffList" gives name suggestions from the Staff tab -->
+        <input type="text" id="requester" list="staffList" autocomplete="off" placeholder="Staff name">
+        <!-- Shows how many earlier jobs this person has (filled in by script.js) -->
+        <p class="hint" id="hint"></p>
+        <!-- Appears when the name looks like someone already on the list -->
+        <div class="similar" id="similar" hidden></div>
+
+        <label for="dept">Department <span class="opt">(required)</span></label>
+        <select id="dept"></select>
+        <p class="hint">Required for every job. Filled in automatically for people already on the list.</p>
+
+        <label for="kind">Kind of problem</label>
+        <select id="kind"></select>
+
+        <!-- Appears for kinds that have a part or software under them (System Unit, Software) -->
+        <div id="partWrap" hidden>
+          <label for="part" id="partLabel">Which part?</label>
+          <select id="part"></select>
+        </div>
+
+        <label for="issue">What was the issue?</label>
+        <textarea id="issue" placeholder="e.g. Computer does not detect the hard drive"></textarea>
+
+        <label for="action">What did you do? <span class="opt">(optional)</span></label>
+        <textarea id="action" placeholder="e.g. Reseated the SATA cable"></textarea>
+
+        <span class="lbl">Status</span>
+        <!-- Status buttons are created by script.js from the Config tab -->
+        <div class="chips" id="statusSeg"></div>
+
+        <div class="actions">
+          <button class="btn wide" id="save">Save job</button>
+        </div>
+      </section>
+
+      <!-- ===== TAB: TODAY ===== -->
+      <section class="view" id="v-today">
+        <div class="head"><h2>Today</h2><span class="sub" id="todaySub"></span></div>
+        <div id="todayList"></div>   <!-- job cards are placed here by script.js -->
+      </section>
+
+      <!-- ===== TAB: OPEN JOBS (anything not Resolved) ===== -->
+      <section class="view" id="v-open">
+        <div class="head"><h2>Open jobs</h2><span class="sub">Oldest first</span></div>
+        <div id="openList"></div>
+      </section>
+
+      <!-- ===== TAB: HISTORY (search + filters + export) ===== -->
+      <section class="view" id="v-history">
+        <label for="q" class="first">Search</label>
+        <input type="text" id="q" placeholder="Name, issue, department...">
+        <div class="two">
+          <select id="fCat" aria-label="Kind of problem"></select>
+          <select id="fStatus" aria-label="Status"></select>
+        </div>
+        <div class="listbar">
+          <label class="check"><input type="checkbox" id="showDeleted"> Show deleted jobs</label>
+          <!-- Downloads exactly what the search and filters above are showing -->
+          <button class="btn ghost" id="exportHist">Export to CSV</button>
+        </div>
+        <div id="histList"></div>
+        <div class="actions"><button class="btn ghost wide" id="more" hidden>Show more</button></div>
+      </section>
+
+      <!-- ===== TAB: SUMMARY (counts + export + printable report) ===== -->
+      <section class="view" id="v-summary">
+        <div class="head">
+          <select id="range" aria-label="Period" style="width:auto">
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="30">Last 30 days</option>
+            <option value="all">All time</option>
+          </select>
+          <span class="head-btns">
+            <button class="btn ghost" id="exportSum">Export to CSV</button>
+            <button class="btn ghost" id="print">Print</button>
+          </span>
+        </div>
+        <p class="sub" id="rangeLabel"></p>
+        <div id="sumBody"></div>
+      </section>
+
+      <!-- ===== ACCOUNT (opened with the round button at the top) ===== -->
+      <section class="view" id="v-account">
+        <div class="head"><h2>Account</h2><span class="sub" id="acctName"></span></div>
+
+        <button class="btn ghost wide" id="go-people">People with access</button>
+
+        <h3 class="subhead">Change password</h3>
+        <label for="ac-old">Current password</label>
+        <input type="password" id="ac-old" autocomplete="current-password">
+        <label for="ac-new">New password <span class="opt">(at least 8 characters)</span></label>
+        <input type="password" id="ac-new" autocomplete="new-password">
+        <label for="ac-new2">Repeat new password</label>
+        <input type="password" id="ac-new2" autocomplete="new-password">
+        <p class="msg" id="ac-msg" role="alert"></p>
+        <div class="actions">
+          <button class="btn" id="ac-btn">Change password</button>
+          <button class="btn ghost" id="logout">Sign out</button>
+        </div>
+      </section>
+
+      <!-- ===== PEOPLE WITH ACCESS (opened from Account; everyone on the list is an admin) ===== -->
+      <section class="view" id="v-people">
+        <div class="head"><h2>People with access</h2><span class="sub" id="pplCount"></span></div>
+
+        <div class="cd">
+          <h3>Add a person</h3>
+          <label for="pplName" class="first">Name</label>
+          <input type="text" id="pplName" placeholder="Their full name" autocomplete="off">
+          <p class="hint" id="pplHint">They sign in with the shared temporary password and must choose their own straight away.</p>
+          <p class="msg" id="pplMsg" role="alert"></p>
+          <div class="actions"><button class="btn wide" id="pplAdd">Add person</button></div>
+        </div>
+
+        <div id="pplList"></div>
+        <div class="actions"><button class="btn ghost" id="pplBack">Back to account</button></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TABS. Each button has data-tab="name"; the matching page section is id="v-name". -->
+    <nav class="tabs" role="tablist" aria-label="Main">
+      <button class="tab" role="tab" data-tab="log" aria-selected="true">Log</button>
+      <button class="tab" role="tab" data-tab="today" aria-selected="false">Today<span class="n" id="n-today">0</span></button>
+      <button class="tab" role="tab" data-tab="open" aria-selected="false">Open<span class="n" id="n-open">0</span></button>
+      <button class="tab" role="tab" data-tab="history" aria-selected="false">History</button>
+      <button class="tab" role="tab" data-tab="summary" aria-selected="false">Summary</button>
+    </nav>
+
+    <!-- Name suggestions for the "Who asked?" box (filled by script.js) -->
+    <datalist id="staffList"></datalist>
+  </div>
+
+  <!-- Small message that pops up at the bottom ("Job saved.") -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- All the JavaScript (script.js) -->
+  <script src="script.js"></script>
+</body>
+</html>
